@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Bar do Pastel</title>
+<style>
+  :root {
+    --vermelho: #C0392B;
+    --amarelo: #F5A623;
+    --fundo: #FDF6EC;
+    --texto: #1A1209;
+    --muted: #6B5B3E;
+    --borda: #E8D9C0;
+    --verde: #1E8449;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+  }
+
+  header {
+    background: var(--vermelho);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  header a {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  main {
+    width: min(1180px, calc(100% - 32px));
+    margin: 28px auto;
+    display: grid;
+    gap: 24px;
+  }
+
+  section {
+    background: #fff;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  h1, h2 {
+    margin: 0;
+  }
+
+  h2 {
+    margin-bottom: 16px;
+  }
+
+  .painel-resumo {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .resumo-card {
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 14px;
+    background: #fffaf2;
+  }
+
+  .resumo-card strong {
+    display: block;
+    font-size: 24px;
+    color: var(--vermelho);
+    margin-bottom: 4px;
+  }
+
+  .resumo-card span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  input, textarea, select, button {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    font: inherit;
+  }
+
+  textarea, .linha-inteira {
+    grid-column: 1 / -1;
+  }
+
+  button {
+    border: 0;
+    background: var(--vermelho);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-secundario {
+    background: var(--muted);
+  }
+
+  .btn-perigo {
+    background: #922B21;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th, td {
+    border-bottom: 1px solid var(--borda);
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+
+  .acoes {
+    display: flex;
+    gap: 8px;
+  }
+
+  .status {
+    min-width: 150px;
+  }
+
+  .cliente-info {
+    line-height: 1.5;
+  }
+
+  .mensagem {
+    color: var(--verde);
+    font-weight: 700;
+    min-height: 22px;
+  }
+
+  @media (max-width: 760px) {
+    form {
+      grid-template-columns: 1fr;
+    }
+
+    .painel-resumo {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    table, thead, tbody, th, td, tr {
+      display: block;
+    }
+
+    th {
+      display: none;
+    }
+
+    td {
+      padding: 8px 0;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin Bar do Pastel</h1>
+  <a href="index.html">Ver cardapio</a>
+</header>
+
+<main>
+  <section>
+    <h2>Produtos</h2>
+    <form id="form-produto">
+      <input type="hidden" id="produto-id">
+      <input id="nome" placeholder="Nome" required>
+      <input id="preco" type="number" step="0.01" placeholder="Preco" required>
+      <input id="categoria" placeholder="Categoria">
+      <input id="imagem" placeholder="URL da imagem">
+      <textarea id="descricao" rows="3" placeholder="Descricao"></textarea>
+      <button id="btn-salvar" class="linha-inteira" type="submit">Salvar produto</button>
+      <button class="btn-secundario linha-inteira" type="button" onclick="limparFormulario()">Limpar formulario</button>
+    </form>
+    <p class="mensagem" id="mensagem-produtos"></p>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Preco</th>
+            <th>Acoes</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-produtos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pedidos</h2>
+    <div class="painel-resumo" id="painel-resumo"></div>
+    <button class="btn-secundario" type="button" onclick="carregarPedidos()">Atualizar pedidos</button>
+    <p class="mensagem" id="mensagem-pedidos"></p>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Entrega</th>
+            <th>Itens</th>
+            <th>Total</th>
+            <th>Pagamento</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-pedidos"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  const API_PRODUTOS = 'http://localhost:3000/produtos';
+  const API_PEDIDOS = 'http://localhost:3000/pedidos';
+  const statusPedidos = ['Recebido', 'Preparando', 'Saiu para entrega', 'Finalizado', 'Cancelado'];
+
+  let produtos = [];
+
+  function dinheiro(valor) {
+    return Number(valor || 0).toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+  }
+
+  async function carregarProdutos() {
+    const resposta = await fetch(API_PRODUTOS);
+    produtos = await resposta.json();
+    document.getElementById('tabela-produtos').innerHTML = produtos.map(produto => `
+      <tr>
+        <td>${produto.id}</td>
+        <td>${produto.nome}</td>
+        <td>${produto.categoria || '-'}</td>
+        <td>${dinheiro(produto.preco)}</td>
+        <td>
+          <div class="acoes">
+            <button type="button" onclick="editarProduto(${produto.id})">Editar</button>
+            <button class="btn-perigo" type="button" onclick="excluirProduto(${produto.id})">Excluir</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function carregarPedidos() {
+    const resposta = await fetch(API_PEDIDOS);
+    const pedidos = await resposta.json();
+    renderResumoPedidos(pedidos);
+    document.getElementById('tabela-pedidos').innerHTML = pedidos.map(pedido => `
+      <tr>
+        <td>#${pedido.id}<br><small>${formatarData(pedido.data_pedido)}</small></td>
+        <td class="cliente-info">
+          <strong>${pedido.cliente?.nome || '-'}</strong><br>
+          ${pedido.cliente?.telefone || '-'}
+        </td>
+        <td class="cliente-info">
+          ${pedido.cliente?.endereco || '-'}<br>
+          Bairro: ${pedido.cliente?.bairro || '-'}
+        </td>
+        <td>${pedido.itens.map(item => `${item.quantidade}x ${item.nome}`).join('<br>') || '-'}</td>
+        <td>${dinheiro(pedido.valor_total)}</td>
+        <td>${pedido.forma_pagamento}</td>
+        <td>
+          <select class="status" onchange="alterarStatus(${pedido.id}, this.value)">
+            ${statusPedidos.map(status => `
+              <option value="${status}" ${status === pedido.status ? 'selected' : ''}>${status}</option>
+            `).join('')}
+          </select>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderResumoPedidos(pedidos) {
+    const total = pedidos.length;
+    const recebidos = pedidos.filter(pedido => pedido.status === 'Recebido').length;
+    const preparando = pedidos.filter(pedido => pedido.status === 'Preparando').length;
+    const finalizados = pedidos.filter(pedido => pedido.status === 'Finalizado').length;
+
+    document.getElementById('painel-resumo').innerHTML = `
+      <div class="resumo-card"><strong>${total}</strong><span>Total de pedidos</span></div>
+      <div class="resumo-card"><strong>${recebidos}</strong><span>Recebidos</span></div>
+      <div class="resumo-card"><strong>${preparando}</strong><span>Preparando</span></div>
+      <div class="resumo-card"><strong>${finalizados}</strong><span>Finalizados</span></div>
+    `;
+  }
+
+  function formatarData(data) {
+    if (!data) return '-';
+    return new Date(data).toLocaleString('pt-BR');
+  }
+
+  document.getElementById('form-produto').addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+
+    const id = document.getElementById('produto-id').value;
+    const produto = {
+      nome: document.getElementById('nome').value,
+      descricao: document.getElementById('descricao').value,
+      preco: document.getElementById('preco').value,
+      categoria: document.getElementById('categoria').value,
+      imagem: document.getElementById('imagem').value
+    };
+
+    const url = id ? `${API_PRODUTOS}/${id}` : API_PRODUTOS;
+    const method = id ? 'PUT' : 'POST';
+
+    await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(produto)
+    });
+
+    limparFormulario();
+    await carregarProdutos();
+    document.getElementById('mensagem-produtos').textContent = 'Produto salvo.';
+  });
+
+  function editarProduto(id) {
+    const produto = produtos.find(item => item.id === id);
+    document.getElementById('produto-id').value = produto.id;
+    document.getElementById('nome').value = produto.nome || '';
+    document.getElementById('descricao').value = produto.descricao || '';
+    document.getElementById('preco').value = produto.preco || '';
+    document.getElementById('categoria').value = produto.categoria || '';
+    document.getElementById('imagem').value = produto.imagem || '';
+    document.getElementById('btn-salvar').textContent = 'Atualizar produto';
+  }
+
+  async function excluirProduto(id) {
+    if (!confirm('Excluir este produto?')) return;
+    await fetch(`${API_PRODUTOS}/${id}`, { method: 'DELETE' });
+    await carregarProdutos();
+    document.getElementById('mensagem-produtos').textContent = 'Produto excluido.';
+  }
+
+  async function alterarStatus(id, status) {
+    await fetch(`${API_PEDIDOS}/${id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    document.getElementById('mensagem-pedidos').textContent = `Pedido #${id} atualizado.`;
+    await carregarPedidos();
+  }
+
+  function limparFormulario() {
+    document.getElementById('form-produto').reset();
+    document.getElementById('produto-id').value = '';
+    document.getElementById('btn-salvar').textContent = 'Salvar produto';
+  }
+
+  carregarProdutos();
+  carregarPedidos();
+</script>
+</body>
+</html>
